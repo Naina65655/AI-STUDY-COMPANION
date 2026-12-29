@@ -481,6 +481,6 @@ def check_result():
         "message": message
     }), 200
 
-if __name__ == "__main__":
+if __name__== "__main__":
     create_tables()
     app.run(debug=True)
