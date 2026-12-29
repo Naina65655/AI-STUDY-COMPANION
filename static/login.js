@@ -1,6 +1,18 @@
 const loginForm = document.getElementById("loginForm");
 const loginMessage = document.getElementById("loginMessage");
 
+document.querySelectorAll(".password-toggle").forEach((button) => {
+    button.addEventListener("click", function () {
+        const input = document.getElementById(button.dataset.passwordTarget);
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        button.setAttribute("aria-pressed", String(!showing));
+        button.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        button.querySelector("span").textContent = showing ? "Show" : "Hide";
+        input.focus();
+    });
+});
+
 if (loginForm) {
     loginForm.addEventListener("submit", async function (event) {
         event.preventDefault();

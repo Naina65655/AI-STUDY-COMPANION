@@ -32,7 +32,7 @@ def signup():
 
         try:
             existing = conn.execute(
-                "SELECT id FROM users WHERE email = ?", (email,)
+                "SELECT id FROM users WHERE email = %s", (email,)
             ).fetchone()
 
             if existing:
@@ -42,7 +42,7 @@ def signup():
             hashed_password = generate_password_hash(password)
 
             conn.execute(
-                "INSERT INTO users (fullname, email, password) VALUES (?, ?, ?)",
+                "INSERT INTO users (fullname, email, password) VALUES (%s, %s, %s)",
                 (fullname, email, hashed_password)
             )
 
@@ -70,7 +70,7 @@ def login():
 
         try:
             user = conn.execute(
-                "SELECT * FROM users WHERE email = ?", (email,)
+                "SELECT * FROM users WHERE email = %s", (email,)
             ).fetchone()
         finally:
             conn.close()

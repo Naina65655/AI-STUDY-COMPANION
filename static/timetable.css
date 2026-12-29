@@ -70,6 +70,36 @@ button:hover {
     background: #244d7c;
 }
 
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.form-actions button {
+    flex: 1;
+}
+
+#cancelEdit {
+    background: #64748b;
+}
+
+#cancelEdit:hover {
+    background: #475569;
+}
+
+td button {
+    margin: 2px;
+    padding: 8px 10px;
+}
+
+td .delete-entry {
+    background: #dc2626;
+}
+
+td .delete-entry:hover {
+    background: #b91c1c;
+}
+
 #generate {
     margin-bottom: 20px;
 }
@@ -97,6 +127,10 @@ th {
 
 td {
     background: #f7f9fd;
+}
+
+.hidden {
+    display: none;
 }
 
 #message {

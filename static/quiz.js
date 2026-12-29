@@ -4,11 +4,60 @@ let userAnswers = [];
 
 const setupForm = document.getElementById("quizSetupForm");
 const quizMessage = document.getElementById("quizMessage");
+const subjectSelect = document.getElementById("subject");
+const customSubjectInput = document.getElementById("customSubject");
+
+function getSelectedSubject() {
+    if (subjectSelect.value === "__custom__") {
+        return customSubjectInput.value.trim();
+    }
+    return subjectSelect.value;
+}
+
+subjectSelect.addEventListener("change", function () {
+    const custom = subjectSelect.value === "__custom__";
+    customSubjectInput.classList.toggle("hidden", !custom);
+    customSubjectInput.required = custom;
+    if (custom) customSubjectInput.focus();
+});
+
+async function loadSavedSubjects() {
+    try {
+        const response = await fetch("/api/subjects");
+        if (!response.ok) return;
+        const subjects = await response.json();
+        const known = new Set(
+            Array.from(subjectSelect.options)
+                .map((option) => option.value)
+                .filter((value) => value !== "__custom__")
+                .map((value) => value.trim().toLowerCase())
+        );
+
+        subjects.forEach((subject) => {
+            const name = String(subject.subject_name || "").trim();
+            const key = name.toLowerCase();
+            if (name && !known.has(key)) {
+                subjectSelect.insertBefore(
+                    new Option(name, name),
+                    subjectSelect.querySelector('option[value="__custom__"]')
+                );
+                known.add(key);
+            }
+        });
+    } catch (error) {
+        console.error("Failed to load saved subjects:", error);
+    }
+}
 
 async function startQuiz(event) {
     if (event) event.preventDefault();
 
-    const subject = document.getElementById("subject").value;
+    const subject = getSelectedSubject();
+    if (!subject) {
+        quizMessage.textContent = "Please enter a subject.";
+        quizMessage.className = "message error";
+        return;
+    }
     const difficulty = document.getElementById("difficulty").value;
     const submitButton = setupForm.querySelector("button[type='submit']");
     submitButton.disabled = true;
@@ -16,33 +65,48 @@ async function startQuiz(event) {
     submitButton.textContent = "Generating Quiz";
     quizMessage.textContent = "";
 
-    const response = await fetch("/api/quiz/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, difficulty, num_questions: 5 })
-    });
-    const data = await response.json();
+    try {
+        const response = await fetch("/api/quiz/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ subject, difficulty, num_questions: 5 })
+        });
 
-    if (!response.ok) {
-        quizMessage.textContent = data.error || "Failed to generate quiz.";
+        let data;
+        try {
+            data = await response.json();
+        } catch (error) {
+            data = {};
+        }
+
+        if (!response.ok) {
+            quizMessage.textContent =
+                data.error ||
+                (response.status === 503
+                    ? "Gemini is temporarily unavailable. Please try again shortly."
+                    : "Failed to generate quiz.");
+            quizMessage.className = "message error";
+            return;
+        }
+
+        currentQuestions = data.questions;
+        currentIndex = 0;
+        userAnswers = [];
+
+        document.getElementById("setup").classList.add("hidden");
+        document.getElementById("quiz").classList.remove("hidden");
+        document.getElementById("quizTitle").innerText =
+            subject + " Quiz - " + difficulty;
+        showQuestion();
+    } catch (error) {
+        quizMessage.textContent =
+            "Unable to reach the quiz service. Please check your connection and try again.";
         quizMessage.className = "message error";
+    } finally {
         submitButton.disabled = false;
         submitButton.classList.remove("loading");
         submitButton.textContent = "Generate Quiz";
-        return;
     }
-
-    currentQuestions = data.questions;
-    currentIndex = 0;
-    userAnswers = [];
-
-    document.getElementById("setup").classList.add("hidden");
-    document.getElementById("quiz").classList.remove("hidden");
-    document.getElementById("quizTitle").innerText = subject + " Quiz - " + difficulty;
-    submitButton.disabled = false;
-    submitButton.classList.remove("loading");
-    submitButton.textContent = "Generate Quiz";
-    showQuestion();
 }
 
 function showQuestion() {
@@ -101,7 +165,7 @@ async function submitQuiz() {
     });
 
     const percentage = Math.round((score / currentQuestions.length) * 100);
-    const subject = document.getElementById("subject").value;
+    const subject = getSelectedSubject();
     const difficulty = document.getElementById("difficulty").value;
 
     await fetch("/api/quiz/results", {
@@ -118,3 +182,4 @@ async function submitQuiz() {
 }
 
 setupForm.addEventListener("submit", startQuiz);
+document.addEventListener("DOMContentLoaded", loadSavedSubjects);

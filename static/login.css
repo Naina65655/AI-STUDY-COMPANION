@@ -68,6 +68,30 @@ form input:focus {
     box-shadow: 0 0 0 3px #dbeafe;
 }
 
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 72px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 7px;
+    width: auto;
+    padding: 5px 8px;
+    background: transparent;
+    color: #2563eb;
+    font-size: 13px;
+    border-radius: 6px;
+}
+
+.password-toggle:hover {
+    background: #eff6ff;
+}
+
 form button {
     width: 100%;
     padding: 13px;

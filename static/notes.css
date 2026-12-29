@@ -131,7 +131,43 @@ button:hover {
   border-radius: 10px;
   margin-bottom: 25px;
   min-height: 60px;
-  white-space: pre-wrap;
+}
+
+#summaryOutput > :first-child {
+  margin-top: 0;
+}
+
+#summaryOutput > :last-child {
+  margin-bottom: 0;
+}
+
+#summaryOutput h1,
+#summaryOutput h2,
+#summaryOutput h3,
+#summaryOutput h4,
+#summaryOutput h5,
+#summaryOutput h6 {
+  color: #2463c7;
+  margin: 18px 0 8px;
+  line-height: 1.35;
+}
+
+#summaryOutput p {
+  margin: 8px 0;
+}
+
+#summaryOutput ul,
+#summaryOutput ol {
+  margin: 10px 0 10px 24px;
+  padding-left: 6px;
+}
+
+#summaryOutput li {
+  margin: 5px 0;
+}
+
+#summaryOutput strong {
+  color: #1d3557;
 }
 
 #keyPoints {

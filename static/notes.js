@@ -6,6 +6,69 @@ const keyPoints = document.getElementById("keyPoints");
 const copyBtn = document.getElementById("copyBtn");
 const notesMessage = document.getElementById("notesMessage");
 
+function escapeHtml(text) {
+  const element = document.createElement("div");
+  element.textContent = text;
+  return element.innerHTML;
+}
+
+function renderMarkdown(markdown) {
+  const source = String(markdown || "");
+
+  if (window.marked && window.DOMPurify) {
+    marked.setOptions({
+      gfm: true,
+      breaks: true
+    });
+    const html = marked.parse(source);
+    return DOMPurify.sanitize(html, {
+      USE_PROFILES: { html: true }
+    });
+  }
+
+  // Safe fallback if a CDN is unavailable.
+  return source
+    .split(/\n+/)
+    .map(function (line) {
+      const trimmed = line.trim();
+      if (!trimmed) return "";
+      if (/^#{1,6}\s/.test(trimmed)) {
+        const headingText = trimmed.replace(/^#{1,6}\s*/, "");
+        return "<p><strong>" + escapeHtml(headingText) + "</strong></p>";
+      }
+      if (/^[-*]\s/.test(trimmed)) {
+        return "<div>• " + escapeHtml(trimmed.replace(/^[-*]\s*/, "")) + "</div>";
+      }
+      return "<p>" + escapeHtml(trimmed) + "</p>";
+    })
+    .join("");
+}
+
+function getKeyPointLines(markdown) {
+  const lines = String(markdown || "")
+    .split(/\n+/)
+    .map(function (line) {
+      return line
+        .replace(/^#{1,6}\s*/, "")
+        .replace(/^[-*]\s*/, "")
+        .replace(/^\d+[.)]\s*/, "")
+        .replace(/[*_`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    })
+    .filter(Boolean);
+
+  if (lines.length > 0) {
+    return lines.slice(0, 5);
+  }
+
+  return String(markdown || "")
+    .split(/[.!?]+/)
+    .map(function (sentence) { return sentence.trim(); })
+    .filter(Boolean)
+    .slice(0, 5);
+}
+
 summarizeBtn.addEventListener("click", async function () {
   const notes = notesInput.value.trim();
 
@@ -28,13 +91,9 @@ summarizeBtn.addEventListener("click", async function () {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Failed to summarize notes.");
 
-    summaryOutput.textContent = data.summary;
-    const sentences = data.summary
-      .split(/[.!?]+/)
-      .map(sentence => sentence.trim())
-      .filter(Boolean);
+    summaryOutput.innerHTML = renderMarkdown(data.summary);
     keyPoints.innerHTML = "";
-    sentences.slice(0, 5).forEach(function (point) {
+    getKeyPointLines(data.summary).forEach(function (point) {
       const li = document.createElement("li");
       li.textContent = point;
       keyPoints.appendChild(li);

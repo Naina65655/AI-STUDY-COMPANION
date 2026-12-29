@@ -273,6 +273,15 @@ button {
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 2px 5px rgba(243, 245, 248, 0.03);
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.stat-card:hover,
+.stat-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  outline: none;
 }
 
 .stat-top {
@@ -371,6 +380,13 @@ button {
   gap: 12px;
   padding: 16px 0;
   border-bottom: 1px solid #f1f5f9;
+}
+
+.activity-list,
+.deadline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .activity-item:last-child,

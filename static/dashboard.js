@@ -14,10 +14,11 @@ document.addEventListener("DOMContentLoaded", async function () {
             throw new Error(data.error || "Failed to load dashboard data.");
         }
 
-        studyHours.textContent = Number(data.scheduled_hours).toFixed(1) + " hrs";
-        deadlineCount.textContent = data.upcoming_deadlines;
-        quizCount.textContent = data.available_quizzes;
-        subjectCount.textContent = data.added_subjects;
+        studyHours.textContent =
+            Number(data.total_study_hours || 0).toFixed(1) + " hrs";
+        deadlineCount.textContent = data.upcoming_deadlines_count || 0;
+        quizCount.textContent = data.quizzes_count || 0;
+        subjectCount.textContent = data.subjects_count || 0;
 
         activityList.innerHTML = "";
         if (!data.recent_activity || data.recent_activity.length === 0) {
@@ -26,7 +27,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             activityList.appendChild(empty);
         } else {
             data.recent_activity.forEach((activity) => {
-                const item = document.createElement("div");
+                const item = document.createElement("li");
                 item.className = "activity-item";
                 item.textContent = activity;
                 activityList.appendChild(item);
@@ -34,26 +35,22 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         deadlineList.innerHTML = "";
-        if (!data.upcoming_deadlines_list || data.upcoming_deadlines_list.length === 0) {
+        if (!data.upcoming_deadlines || data.upcoming_deadlines.length === 0) {
             const empty = document.createElement("p");
             empty.textContent = "No upcoming deadlines.";
             deadlineList.appendChild(empty);
         } else {
-            data.upcoming_deadlines_list.forEach((deadline) => {
-                const item = document.createElement("div");
+            data.upcoming_deadlines.forEach((deadline) => {
+                const item = document.createElement("li");
                 item.className = "deadline-item";
 
                 const subject = document.createElement("strong");
                 subject.textContent = deadline.subject_name;
 
-                const task = document.createElement("p");
-                task.textContent = deadline.assignment_or_exam;
-
                 const date = document.createElement("small");
                 date.textContent = deadline.deadline;
 
                 item.appendChild(subject);
-                item.appendChild(task);
                 item.appendChild(date);
                 deadlineList.appendChild(item);
             });
@@ -67,6 +64,21 @@ document.addEventListener("DOMContentLoaded", async function () {
         deadlineList.textContent = "No upcoming deadlines.";
         console.error(error);
     }
+
+    document.querySelectorAll(".stat-card[data-href]").forEach((card) => {
+        card.setAttribute("role", "link");
+        card.setAttribute("tabindex", "0");
+        const navigate = () => {
+            window.location.href = card.dataset.href;
+        };
+        card.addEventListener("click", navigate);
+        card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                navigate();
+            }
+        });
+    });
 
     const today = document.getElementById("today");
     if (today) {
