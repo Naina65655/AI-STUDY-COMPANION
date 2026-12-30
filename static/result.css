@@ -40,6 +40,9 @@
 .history-table th, .history-table td { padding: 13px 12px; border-bottom: 1px solid #edf1f6; text-align: left; }
 .history-table th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
 .difficulty-badge { display: inline-block; padding: 5px 9px; border-radius: 999px; background: var(--blue-100); color: var(--blue-700); font-size: 12px; font-weight: 800; }
+.delete-result-button { border: 0; border-radius: 8px; padding: 7px 12px; background: #dc2626; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+.delete-result-button:hover { background: #b91c1c; box-shadow: 0 6px 14px rgba(220,38,38,.22); transform: translateY(-1px); }
+.delete-result-button:focus-visible { outline: 3px solid rgba(220,38,38,.25); outline-offset: 2px; }
 .empty-state { padding: 34px 16px; text-align: center; border: 1px dashed #cbd7e7; border-radius: 14px; color: var(--muted); }
 .empty-icon { font-size: 32px; }
 .empty-state .primary-button { display: inline-block; margin-top: 8px; }

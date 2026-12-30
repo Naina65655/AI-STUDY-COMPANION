@@ -1,5 +1,4 @@
 Flask
 python-dotenv
 google-genai
-Werkzeug
-psycopg[binary]
+psycopg2-binary

@@ -699,6 +699,27 @@ def get_quiz_results():
 
     return jsonify({"results": [dict(row) for row in rows]}), 200
 
+
+@app.route("/api/quiz/results/<int:result_id>", methods=["DELETE"])
+def delete_quiz_result(result_id):
+    user_id, error_response, status = require_login()
+    if error_response:
+        return error_response, status
+
+    conn = get_db_connection()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM quiz_results WHERE id = %s AND user_id = %s",
+            (result_id, user_id)
+        )
+        conn.commit()
+        if cursor.rowcount == 0:
+            return jsonify({"error": "Quiz result not found."}), 404
+    finally:
+        conn.close()
+
+    return jsonify({"message": "Result deleted"}), 200
+
 # --- DASHBOARD API ---
 
 @app.route("/api/dashboard/stats", methods=["GET"])
@@ -838,6 +859,6 @@ def check_result():
         "message": message
     }), 200
 
-if __name__ == "__main__":
+if __name__== "__main__":
     create_tables()
     app.run(debug=True)
