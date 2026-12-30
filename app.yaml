@@ -1,0 +1,15 @@
+kind: wasmer.io/App.v0
+name: ai-study-companion
+package: naina65655/ai-study-companion@0.1.0
+cli_args:
+  - -m
+  - flask
+  - --app
+  - /src/app
+  - run
+  - --host
+  - 0.0.0.0
+  - --port
+  - "8080"
+env:
+  PYTHONEXECUTABLE: /bin/python
