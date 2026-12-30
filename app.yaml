@@ -5,11 +5,9 @@ cli_args:
   - -m
   - flask
   - --app
-  - /src/app
+  - backend.app:app
   - run
   - --host
   - 0.0.0.0
   - --port
   - "8080"
-env:
-  PYTHONEXECUTABLE: /bin/python
