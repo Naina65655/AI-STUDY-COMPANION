@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from werkzeug.security import check_password_hash
-from database import create_tables, get_db_connection
+from backend.database import create_tables, get_db_connection
 from auth import auth
 
 # Project folder
